@@ -1085,7 +1085,8 @@ function appProcessBulk() {
   var shop = getActiveShop();
   if (!shop) return;
 
-  var lines = raw.split(/?
+  var lines = raw.split(/
+?
 /);
   var newItems = [];
 
