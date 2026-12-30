@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Lusaka Multi-Shop Tracker v3</title>
+  <style>
+    :root {
+      --bg-main: #060b19;
+      --bg-card: #0c1428;
+      --bg-table-head: #111d38;
+      --bg-row-even: #091022;
+      --bg-row-odd: #0e1830;
+      --bg-manual: #172554;
+      --border-manual: #3b82f6;
+      --border: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-teal: #14b8a6;
+      --accent-blue: #3b82f6;
+      --accent-amber: #f59e0b;
+      --accent-green: #22c55e;
+      --accent-red: #ef4444;
+      --accent-purple: #a855f7;
+    }
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    body {
+      margin: 0;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      padding: 12px;
+      line-height: 1.4;
+    }
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+    .diag-bar {
+      background: #14532d;
+      border: 1px solid #22c55e;
+      color: #dcfce7;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .diag-bar.warn {
+      background: #451a03;
+      border-color: #f59e0b;
+      color: #fef3c7;
+    }
+    .header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      border: 1px solid #1d4ed8;
+      padding: 16px;
+      border-radius: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: #ffffff;
+    }
+    .header p {
+      margin: 4px 0 0;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button {
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.84rem;
+    }
+    .btn-blue { background: var(--accent-blue); color: #fff; }
+    .btn-whatsapp { background: #16a34a; color: #fff; }
+    .btn-amber { background: var(--accent-amber); color: #090d16; }
+    .btn-teal { background: var(--accent-teal); color: #042f2e; }
+    .btn-purple { background: var(--accent-purple); color: #fff; }
+    .btn-red { background: var(--accent-red); color: #fff; padding: 6px 10px; font-size: 0.8rem; }
+    .btn-red-solid { background: var(--accent-red); color: #fff; }
+    .btn-outline { background: #0f172a; border: 1px solid #475569; color: #e2e8f0; }
+
+    /* Multi-Shop Switcher Bar */
+    .shop-bar {
+      background: #0f1b38;
+      border: 1px solid #2563eb;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .shop-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 240px;
+    }
+    .shop-bar label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #93c5fd;
+      text-transform: uppercase;
+    }
+    .shop-select {
+      padding: 10px 12px;
+      background: #060b19;
+      border: 1px solid #3b82f6;
+      color: #ffffff;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      min-width: 210px;
+      flex: 1;
+      max-width: 360px;
+    }
+
+    /* Inline Panels */
+    .inline-panel {
+      background: #0f1b38;
+      border: 2px solid #3b82f6;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .inline-panel h3 {
+      margin: 0 0 8px;
+      color: #93c5fd;
+      font-size: 1rem;
+    }
+    .inline-panel p {
+      margin: 0 0 10px;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 0.96rem;
+      color: #60a5fa;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 10px;
+      background: #080e1e;
+      border: 1px solid #334155;
+      color: var(--text-main);
+      border-radius: 6px;
+      font-size: 16px;
+    }
+    .manual-field {
+      background: var(--bg-manual) !important;
+      border: 1px solid var(--border-manual) !important;
+      color: #ffffff !important;
+      font-weight: 700;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+    }
+    .stat-box {
+      background: #080e1e;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 11px;
+    }
+    .stat-box.profit-highlight {
+      background: #052e16;
+      border-color: #16a34a;
+    }
+    .stat-box.alert-highlight {
+      background: #450a0a;
+      border-color: #dc2626;
+    }
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .stat-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-top: 4px;
+      color: #f8fafc;
+    }
+    .text-green { color: var(--accent-green) !important; }
+    .text-red { color: var(--accent-red) !important; }
+    .text-amber { color: var(--accent-amber) !important; }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    .legend {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .swatch-manual {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      background: var(--bg-manual);
+      border: 1px solid var(--border-manual);
+      vertical-align: middle;
+      margin-right: 4px;
+      border-radius: 2px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      -webkit-overflow-scrolling: touch;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      min-width: 1020px;
+      background: var(--bg-row-even);
+    }
+    th, td {
+      border: 1px solid #1e293b;
+      padding: 8px 6px;
+      text-align: right;
+      white-space: nowrap;
+    }
+    th {
+      background: var(--bg-table-head);
+      color: #93c5fd;
+      font-weight: 700;
+      text-align: center;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+    }
+    tbody tr:nth-child(even) { background: var(--bg-row-even); }
+    tbody tr:nth-child(odd) { background: var(--bg-row-odd); }
+    td:first-child, th:first-child { text-align: left; }
+
+    td input {
+      width: 74px;
+      padding: 7px 6px;
+      text-align: right;
+      background: #060b19;
+      border: 1px solid #334155;
+      color: #ffffff;
+      border-radius: 4px;
+      font-size: 15px;
+    }
+    td input.name-in {
+      width: 185px;
+      text-align: left;
+    }
+    td input.manual-cell {
+      background: var(--bg-manual);
+      border-color: var(--border-manual);
+      font-weight: 700;
+    }
+    .badge-low {
+      background: #7f1d1d;
+      color: #fecaca;
+      padding: 3px 7px;
+      border-radius: 4px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .badge-ok {
+      background: #14532d;
+      color: #bbf7d0;
+      padding: 3px 7px;
+      border-radius: 4px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 24px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+    .status-banner {
+      background: #1e3a8a;
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <!-- Engine Diagnostic Bar -->
+  <div id="diagBar" class="diag-bar warn">
+    <span id="diagText">Checking browser engine... If this message stays amber, you opened the file in Android HTML Viewer (which disables scripts). Open in Chrome instead.</span>
+  </div>
+
+  <div id="statusBanner" class="status-banner"></div>
+
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <h1>Lusaka Multi-Shop Stock, Sales & Profit Tracker (ZMW)</h1>
+      <p>Manage Multiple Client Stores • Bulk CSV/Excel Import • Full JSON Database Backup</p>
+    </div>
+    <div class="btn-group">
+      <button type="button" class="btn-blue" onclick="appExportCSV()">Export Shop CSV</button>
+      <button type="button" class="btn-whatsapp" onclick="appOpenWhatsApp()">Copy WhatsApp Report</button>
+      <button type="button" class="btn-amber" onclick="appRollDay()">Close Day & Roll Stock</button>
+      <button type="button" class="btn-purple" onclick="appTogglePanel('backupPanel')">Backup / Restore DB (JSON)</button>
+    </div>
+  </div>
+
+  <!-- Multi-Shop Client Switcher -->
+  <div class="shop-bar">
+    <div class="shop-bar-left">
+      <label for="shopSelector">Active Client Shop:</label>
+      <select id="shopSelector" class="shop-select" onchange="appSwitchShop(this.value)"></select>
+    </div>
+    <div class="btn-group">
+      <button type="button" class="btn-teal" onclick="appTogglePanel('newShopPanel')">+ New Client Shop</button>
+      <button type="button" class="btn-red-solid" onclick="appDeleteShop()">Delete Shop</button>
+    </div>
+  </div>
+
+  <!-- Inline New Shop Creator -->
+  <div class="inline-panel" id="newShopPanel">
+    <h3>Create New Client Shop</h3>
+    <p>Type the new shop's name below and tap <strong>Save New Shop</strong>.</p>
+    <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+      <input type="text" id="newShopInput" placeholder="e.g., Kabulonga Mini Mart" style="flex:1; min-width:200px; padding:10px; background:#060b19; border:1px solid #3b82f6; color:#fff; border-radius:8px; font-size:16px;">
+      <button type="button" class="btn-teal" onclick="appCreateShop()">Save New Shop</button>
+      <button type="button" class="btn-outline" onclick="appClosePanels()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Full Database Backup / Restore (JSON) Panel -->
+  <div class="inline-panel" id="backupPanel">
+    <h3>Full Database Backup & Restore (All Client Shops)</h3>
+    <p>Save a complete <strong>.json</strong> backup file of ALL your client shops, prices, and stock counts—or restore them anytime.</p>
+    
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:12px; margin-bottom:12px;">
+      <div style="background:#080e1e; border:1px solid #334155; border-radius:8px; padding:12px;">
+        <strong style="color:#93c5fd; display:block; margin-bottom:6px;">1. Export Full Backup (.json)</strong>
+        <p style="font-size:0.78rem; color:#94a3b8; margin-bottom:8px;">Downloads a backup file containing every shop and item list.</p>
+        <div class="btn-group">
+          <button type="button" class="btn-blue" onclick="appDownloadJSON()">Download JSON Backup</button>
+          <button type="button" class="btn-outline" onclick="appShowJSONText()">View / Copy JSON</button>
+        </div>
+      </div>
+
+      <div style="background:#080e1e; border:1px solid #334155; border-radius:8px; padding:12px;">
+        <strong style="color:#5eead4; display:block; margin-bottom:6px;">2. Restore Backup (.json File)</strong>
+        <p style="font-size:0.78rem; color:#94a3b8; margin-bottom:8px;">Select a previously saved <strong>.json</strong> backup file from your phone.</p>
+        <input type="file" id="jsonFileInput" accept=".json,application/json,text/plain" onchange="appHandleJSONFile(event)" style="color:#cbd5e1; max-width:100%; font-size:14px;">
+      </div>
+    </div>
+
+    <div class="field" style="margin-bottom:10px;">
+      <label>JSON Backup Text (Paste JSON here to restore if file picker is restricted)</label>
+      <textarea id="jsonTextArea" rows="5" placeholder='{"activeShopId":...}' style="font-family:monospace; font-size:13px;"></textarea>
+    </div>
+
+    <div class="btn-group">
+      <button type="button" class="btn-teal" onclick="appRestoreFromText()">Restore From Text Box Above</button>
+      <button type="button" class="btn-outline" onclick="appClosePanels()">Close</button>
+    </div>
+  </div>
+
+  <!-- Inline WhatsApp Report Preview -->
+  <div class="inline-panel" id="waPanel">
+    <h3>WhatsApp Report Ready</h3>
+    <p>Tap <strong>Select All & Copy</strong> below, then paste into WhatsApp:</p>
+    <textarea id="waOutputText" rows="10" readonly style="width:100%; background:#060b19; border:1px solid #22c55e; color:#f8fafc; border-radius:8px; padding:10px; font-size:14px; margin-bottom:10px;"></textarea>
+    <div class="btn-group">
+      <button type="button" class="btn-whatsapp" onclick="appSelectWa()">Select All & Copy</button>
+      <button type="button" class="btn-outline" onclick="appClosePanels()">Close</button>
+    </div>
+  </div>
+
+  <!-- Inline Bulk Upload Panel -->
+  <div class="inline-panel" id="bulkPanel">
+    <h3>Bulk Upload Items (CSV File or Excel Copy-Paste)</h3>
+    <p>Upload a <strong>.csv / .txt</strong> file OR copy rows directly from Excel / Google Sheets and paste them below.</p>
+    
+    <div style="border:2px dashed #3b82f6; background:#080e1e; border-radius:8px; padding:12px; margin-bottom:12px;">
+      <label style="display:block; font-weight:700; color:#93c5fd; margin-bottom:6px;">Option A: Choose a CSV or Text File</label>
+      <input type="file" id="csvFileInput" accept=".csv,.txt,.tsv,text/csv,text/plain" onchange="appHandleCSVFile(event)" style="color:#cbd5e1; max-width:100%; font-size:15px;">
+      <div style="margin-top:8px;">
+        <button type="button" class="btn-outline" onclick="appDownloadSampleCSV()" style="font-size:0.78rem; padding:6px 10px;">Download Sample CSV Template</button>
+      </div>
+    </div>
+
+    <div class="field" style="margin-bottom:10px;">
+      <label>Option B: Paste Rows Directly from Excel or CSV (Item Name, Buy Price, Sell Price, Opening Stock, Min Alert)</label>
+      <textarea id="bulkText" rows="6" placeholder="50kg Dangote Cement, 185, 210, 30, 10&#10;PVA White Paint 20L, 420, 490, 10, 3&#10;Cooking Oil 2L, 68, 80, 24, 6" style="font-family:monospace; font-size:14px;"></textarea>
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+      <div style="font-size:0.85rem; color:#cbd5e1;">
+        <label style="cursor:pointer; margin-right:12px;">
+          <input type="radio" name="importMode" value="append" checked> Add to existing list
+        </label>
+        <label style="cursor:pointer;">
+          <input type="radio" name="importMode" value="replace"> Replace current list
+        </label>
+      </div>
+      <div class="btn-group">
+        <button type="button" class="btn-blue" onclick="appProcessBulk()">Import Items Now</button>
+        <button type="button" class="btn-outline" onclick="appClosePanels()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shop Info -->
+  <div class="card">
+    <h2>Shop & Report Details</h2>
+    <div class="meta-grid">
+      <div class="field">
+        <label>Shop Display Name (Edit to Rename)</label>
+        <input type="text" id="shopName" placeholder="e.g., Kamwala Hardware" oninput="appRenameLive(this.value)">
+      </div>
+      <div class="field">
+        <label>Report Date</label>
+        <input type="date" id="reportDate" onchange="appSaveMeta()">
+      </div>
+      <div class="field">
+        <label>Prepared By</label>
+        <input type="text" id="preparedBy" placeholder="Bookkeeper / Manager Name" oninput="appSaveMeta()">
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. Daily Profit Summary -->
+  <div class="card">
+    <h2>1. Daily Profit Summary (ZMW)</h2>
+    <div class="summary-grid">
+      <div class="stat-box">
+        <div class="stat-label">Total Sales Today</div>
+        <div class="stat-val" id="sumSales">K 0.00</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Cost of Goods Sold</div>
+        <div class="stat-val" id="sumCogs">K 0.00</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Gross Profit</div>
+        <div class="stat-val text-green" id="sumGross">K 0.00</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Daily Expenses</div>
+        <div class="stat-val text-red" id="sumExp">K 0.00</div>
+      </div>
+      <div class="stat-box profit-highlight">
+        <div class="stat-label">Net Take-Home Profit</div>
+        <div class="stat-val text-green" id="sumNet">K 0.00</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Net Profit Margin</div>
+        <div class="stat-val" id="sumMargin">0.0%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2 & 3. Theft Control & Cash/Mobile Money Reconciliation -->
+  <div class="two-col">
+    <div class="card">
+      <h2>2. Stock & Theft Control Summary</h2>
+      <div class="summary-grid">
+        <div class="stat-box">
+          <div class="stat-label">Total Units Sold</div>
+          <div class="stat-val" id="sumUnits">0</div>
+        </div>
+        <div class="stat-box" id="varBox">
+          <div class="stat-label">Stock Variance</div>
+          <div class="stat-val" id="sumVar">0</div>
+        </div>
+        <div class="stat-box" id="lossBox">
+          <div class="stat-label">Missing Stock Value</div>
+          <div class="stat-val" id="sumLoss">K 0.00</div>
+        </div>
+        <div class="stat-box" id="lowBox">
+          <div class="stat-label">Urgent Restock Alerts</div>
+          <div class="stat-val" id="sumLow">0 items</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3. Cash, Mobile Money & Expenses (K)</h2>
+      <div class="meta-grid">
+        <div class="field">
+          <label>Physical Cash in Drawer (K)</label>
+          <input type="number" step="0.01" class="manual-field" id="cashIn" value="0" oninput="appRecalc()">
+        </div>
+        <div class="field">
+          <label>Airtel / MTN MoMo Till (K)</label>
+          <input type="number" step="0.01" class="manual-field" id="momoIn" value="0" oninput="appRecalc()">
+        </div>
+        <div class="field">
+          <label>Credit Sales / Kaloba (K)</label>
+          <input type="number" step="0.01" class="manual-field" id="creditOut" value="0" oninput="appRecalc()">
+        </div>
+        <div class="field">
+          <label>Daily Shop Expenses (K)</label>
+          <input type="number" step="0.01" class="manual-field" id="expenses" value="0" oninput="appRecalc()">
+        </div>
+      </div>
+      <p style="margin:10px 0 0; font-size:0.84rem; color:#cbd5e1;">
+        <strong>Till Balance Check (Cash + MoMo + Credit + Expenses vs. Sales):</strong>
+        <span id="tillDiff" style="font-weight:800; margin-left:6px;">K 0.00</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- 4. Master Inventory Table -->
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+      <h2 style="border:none; margin:0; padding:0;">4. Master Stock & Sales Sheet</h2>
+      <div class="btn-group">
+        <button type="button" class="btn-purple" onclick="appTogglePanel('bulkPanel')">Bulk Upload (CSV / Paste)</button>
+        <button type="button" class="btn-teal" onclick="appAddItem()">+ Add Item</button>
+        <button type="button" class="btn-outline" onclick="appClearItems()">Clear Items</button>
+      </div>
+    </div>
+    <div class="legend">
+      <span><span class="swatch-manual"></span><strong>Highlighted Blue Cells</strong> = Daily Manual Entry</span>
+      <span>• <strong>Expected</strong> = Opening + Added − Qty Sold</span>
+      <span>• <strong>Variance</strong> = Actual Count − Expected</span>
+      <span>• <strong>Min Alert</strong> = Custom restock threshold per item</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Item Name</th>
+            <th>Buy (K)</th>
+            <th>Sell (K)</th>
+            <th>Min Alert</th>
+            <th>Opening</th>
+            <th>Added</th>
+            <th>Qty Sold</th>
+            <th>Expected</th>
+            <th>Actual Count</th>
+            <th>Variance</th>
+            <th>Status</th>
+            <th>Sales (K)</th>
+            <th>Profit (K)</th>
+            <th>Del</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div id="emptyMsg" class="empty-state" style="display:none;">
+        No items in this shop yet. Tap <strong>+ Add Item</strong> or <strong>Bulk Upload (CSV / Paste)</strong> above.
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Daily Notes -->
+  <div class="card">
+    <h2>5. Daily Notes / Action Required</h2>
+    <div class="field">
+      <textarea id="dailyNotes" rows="3" placeholder="Enter notes on missing stock, cashier checks, or supplier orders..." oninput="appSaveMeta()"></textarea>
+    </div>
+  </div>
+</div>
+
+<script>
+var DB_KEY = "lusaka_multishop_tracker_db_v3";
+var memStore = null;
+var storageMode = "Memory Only (Use JSON Backup)";
+var db = { activeShopId: null, shops: {} };
+
+function todayISO() {
+  return new Date().toISOString().split("T")[0];
+}
+
+function createShopObject(name) {
+  return {
+    id: "shop_" + Date.now() + "_" + Math.floor(Math.random() * 10000),
+    shopName: name,
+    reportDate: todayISO(),
+    preparedBy: "",
+    cashIn: 0,
+    momoIn: 0,
+    creditOut: 0,
+    expenses: 0,
+    dailyNotes: "",
+    items: []
+  };
+}
+
+function detectStorage() {
+  try {
+    window.localStorage.setItem("__test_ls__", "1");
+    window.localStorage.removeItem("__test_ls__");
+    storageMode = "Browser Auto-Save Active";
+    return true;
+  } catch (e) {
+    storageMode = "Restricted Viewer (Use JSON Backup to Save)";
+    return false;
+  }
+}
+
+function persistDB() {
+  var serialized = JSON.stringify(db);
+  memStore = serialized;
+  try {
+    window.localStorage.setItem(DB_KEY, serialized);
+  } catch (e) {}
+}
+
+function loadDB() {
+  var hasLS = detectStorage();
+  var raw = null;
+  if (hasLS) {
+    try { raw = window.localStorage.getItem(DB_KEY); } catch (e) {}
+  }
+  if (!raw) raw = memStore;
+
+  if (raw) {
+    try {
+      var parsed = JSON.parse(raw);
+      if (parsed && parsed.shops && Object.keys(parsed.shops).length > 0) {
+        db = parsed;
+        if (!db.activeShopId || !db.shops[db.activeShopId]) {
+          db.activeShopId = Object.keys(db.shops)[0];
+        }
+        return;
+      }
+    } catch (e) {}
+  }
+  var first = createShopObject("Client Shop 1 (Master)");
+  db.shops[first.id] = first;
+  db.activeShopId = first.id;
+  persistDB();
+}
+
+function getActiveShop() {
+  return db.shops[db.activeShopId];
+}
+
+function showNotice(msg) {
+  var el = document.getElementById("statusBanner");
+  el.textContent = msg;
+  el.style.display = "block";
+  if (el._t) clearTimeout(el._t);
+  el._t = setTimeout(function() { el.style.display = "none"; }, 3200);
+}
+
+function appClosePanels() {
+  document.getElementById("newShopPanel").style.display = "none";
+  document.getElementById("backupPanel").style.display = "none";
+  document.getElementById("waPanel").style.display = "none";
+  document.getElementById("bulkPanel").style.display = "none";
+}
+
+function appTogglePanel(panelId) {
+  var target = document.getElementById(panelId);
+  var isOpen = target.style.display === "block";
+  appClosePanels();
+  if (!isOpen) {
+    target.style.display = "block";
+  }
+}
+
+function renderShopSelector() {
+  var sel = document.getElementById("shopSelector");
+  sel.innerHTML = "";
+  var ids = Object.keys(db.shops);
+  for (var i = 0; i < ids.length; i++) {
+    var s = db.shops[ids[i]];
+    var opt = document.createElement("option");
+    opt.value = s.id;
+    opt.textContent = (s.shopName || "Unnamed Shop") + " (" + s.items.length + " items)";
+    if (s.id === db.activeShopId) opt.selected = true;
+    sel.appendChild(opt);
+  }
+}
+
+function loadActiveShopIntoUI() {
+  var shop = getActiveShop();
+  if (!shop) return;
+  document.getElementById("shopName").value = shop.shopName || "";
+  document.getElementById("reportDate").value = shop.reportDate || todayISO();
+  document.getElementById("preparedBy").value = shop.preparedBy || "";
+  document.getElementById("cashIn").value = shop.cashIn || 0;
+  document.getElementById("momoIn").value = shop.momoIn || 0;
+  document.getElementById("creditOut").value = shop.creditOut || 0;
+  document.getElementById("expenses").value = shop.expenses || 0;
+  document.getElementById("dailyNotes").value = shop.dailyNotes || "";
+  renderShopSelector();
+  renderTable();
+  appRecalc();
+}
+
+function appSwitchShop(shopId) {
+  if (!db.shops[shopId]) return;
+  db.activeShopId = shopId;
+  persistDB();
+  loadActiveShopIntoUI();
+  showNotice("Switched to: " + db.shops[shopId].shopName);
+}
+
+function appCreateShop() {
+  var inp = document.getElementById("newShopInput");
+  var name = inp.value.trim();
+  if (!name) {
+    showNotice("Please type a shop name first.");
+    return;
+  }
+  var newShop = createShopObject(name);
+  var cur = getActiveShop();
+  if (cur && cur.preparedBy) newShop.preparedBy = cur.preparedBy;
+  db.shops[newShop.id] = newShop;
+  db.activeShopId = newShop.id;
+  persistDB();
+  inp.value = "";
+  appClosePanels();
+  loadActiveShopIntoUI();
+  showNotice("Created shop: " + name);
+}
+
+function appDeleteShop() {
+  var ids = Object.keys(db.shops);
+  if (ids.length <= 1) {
+    showNotice("At least one shop must remain. Tap 'Clear Items' to empty it.");
+    return;
+  }
+  var shop = getActiveShop();
+  var oldName = shop.shopName;
+  delete db.shops[shop.id];
+  db.activeShopId = Object.keys(db.shops)[0];
+  persistDB();
+  loadActiveShopIntoUI();
+  showNotice("Deleted shop: " + oldName);
+}
+
+function appRenameLive(val) {
+  var shop = getActiveShop();
+  if (!shop) return;
+  shop.shopName = val;
+  persistDB();
+  renderShopSelector();
+}
+
+function appSaveMeta() {
+  var shop = getActiveShop();
+  if (!shop) return;
+  shop.shopName = document.getElementById("shopName").value;
+  shop.reportDate = document.getElementById("reportDate").value;
+  shop.preparedBy = document.getElementById("preparedBy").value;
+  shop.dailyNotes = document.getElementById("dailyNotes").value;
+  persistDB();
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function renderTable() {
+  var shop = getActiveShop();
+  var tbody = document.getElementById("tbody");
+  var emptyMsg = document.getElementById("emptyMsg");
+  tbody.innerHTML = "";
+
+  if (!shop || shop.items.length === 0) {
+    emptyMsg.style.display = "block";
+    return;
+  }
+  emptyMsg.style.display = "none";
+
+  for (var idx = 0; idx < shop.items.length; idx++) {
+    var it = shop.items[idx];
+    var tr = document.createElement("tr");
+    tr.innerHTML =
+      '<td><input type="text" class="name-in" placeholder="Product name" value="' + escapeHtml(it.name) + '" oninput="appUpdItem(' + idx + ','name',this.value)"></td>' +
+      '<td><input type="number" min="0" step="0.01" value="' + it.buy + '" oninput="appUpdItem(' + idx + ','buy',this.value)"></td>' +
+      '<td><input type="number" min="0" step="0.01" value="' + it.sell + '" oninput="appUpdItem(' + idx + ','sell',this.value)"></td>' +
+      '<td><input type="number" min="0" value="' + (it.minAlert !== undefined ? it.minAlert : 5) + '" oninput="appUpdItem(' + idx + ','minAlert',this.value)"></td>' +
+      '<td><input type="number" class="manual-cell" value="' + it.open + '" oninput="appUpdItem(' + idx + ','open',this.value)"></td>' +
+      '<td><input type="number" class="manual-cell" value="' + it.add + '" oninput="appUpdItem(' + idx + ','add',this.value)"></td>' +
+      '<td><input type="number" class="manual-cell" value="' + it.sold + '" oninput="appUpdItem(' + idx + ','sold',this.value)"></td>' +
+      '<td id="exp_' + idx + '" style="font-weight:600; color:#cbd5e1;">0</td>' +
+      '<td><input type="number" class="manual-cell" value="' + it.actual + '" oninput="appUpdItem(' + idx + ','actual',this.value)"></td>' +
+      '<td id="var_' + idx + '" style="font-weight:700;">0</td>' +
+      '<td id="st_' + idx + '" style="text-align:center;"></td>' +
+      '<td id="sal_' + idx + '">0.00</td>' +
+      '<td id="prf_' + idx + '" style="font-weight:700;">0.00</td>' +
+      '<td style="text-align:center;"><button type="button" class="btn-red" onclick="appDelItem(' + idx + ')">X</button></td>';
+    tbody.appendChild(tr);
+  }
+}
+
+function appUpdItem(idx, key, val) {
+  var shop = getActiveShop();
+  if (!shop || !shop.items[idx]) return;
+  if (key === "name") {
+    shop.items[idx].name = val;
+    persistDB();
+  } else {
+    shop.items[idx][key] = parseFloat(val) || 0;
+    appRecalc();
+  }
+}
+
+function appAddItem() {
+  var shop = getActiveShop();
+  if (!shop) return;
+  shop.items.push({ name: "", buy: 0, sell: 0, minAlert: 5, open: 0, add: 0, sold: 0, actual: 0 });
+  persistDB();
+  renderShopSelector();
+  renderTable();
+  appRecalc();
+}
+
+function appDelItem(idx) {
+  var shop = getActiveShop();
+  if (!shop) return;
+  shop.items.splice(idx, 1);
+  persistDB();
+  renderShopSelector();
+  renderTable();
+  appRecalc();
+}
+
+function appClearItems() {
+  var shop = getActiveShop();
+  if (!shop) return;
+  shop.items = [];
+  document.getElementById("cashIn").value = 0;
+  document.getElementById("momoIn").value = 0;
+  document.getElementById("creditOut").value = 0;
+  document.getElementById("expenses").value = 0;
+  document.getElementById("dailyNotes").value = "";
+  persistDB();
+  renderShopSelector();
+  renderTable();
+  appRecalc();
+  showNotice("Cleared all items in " + shop.shopName);
+}
+
+function fmt(n) {
+  return "K " + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+function appRecalc() {
+  var shop = getActiveShop();
+  if (!shop) return;
+
+  var totSales = 0, totCogs = 0, totUnits = 0, totVar = 0, missingVal = 0, lowCount = 0;
+
+  for (var idx = 0; idx < shop.items.length; idx++) {
+    var it = shop.items[idx];
+    var expected = it.open + it.add - it.sold;
+    var variance = it.actual - expected;
+    var sales = it.sold * it.sell;
+    var cogs = it.sold * it.buy;
+    var profit = sales - cogs;
+    var threshold = it.minAlert !== undefined ? it.minAlert : 5;
+    var isLow = it.actual <= threshold;
+
+    totSales += sales;
+    totCogs += cogs;
+    totUnits += it.sold;
+    totVar += variance;
+    if (variance < 0) missingVal += Math.abs(variance) * it.buy;
+    if (isLow) lowCount++;
+
+    var expEl = document.getElementById("exp_" + idx);
+    if (expEl) expEl.textContent = expected;
+
+    var vEl = document.getElementById("var_" + idx);
+    if (vEl) {
+      vEl.textContent = variance > 0 ? "+" + variance : variance;
+      vEl.className = variance < 0 ? "text-red" : (variance > 0 ? "text-amber" : "");
+    }
+
+    var stEl = document.getElementById("st_" + idx);
+    if (stEl) {
+      stEl.innerHTML = isLow
+        ? '<span class="badge-low">LOW (&le;' + threshold + ')</span>'
+        : '<span class="badge-ok">OK</span>';
+    }
+
+    var salEl = document.getElementById("sal_" + idx);
+    if (salEl) salEl.textContent = sales.toFixed(2);
+
+    var prfEl = document.getElementById("prf_" + idx);
+    if (prfEl) {
+      prfEl.textContent = profit.toFixed(2);
+      prfEl.className = profit >= 0 ? "text-green" : "text-red";
+    }
+  }
+
+  var cash = parseFloat(document.getElementById("cashIn").value) || 0;
+  var momo = parseFloat(document.getElementById("momoIn").value) || 0;
+  var credit = parseFloat(document.getElementById("creditOut").value) || 0;
+  var expenses = parseFloat(document.getElementById("expenses").value) || 0;
+
+  shop.cashIn = cash;
+  shop.momoIn = momo;
+  shop.creditOut = credit;
+  shop.expenses = expenses;
+
+  var grossProfit = totSales - totCogs;
+  var netProfit = grossProfit - expenses;
+  var margin = totSales > 0 ? (netProfit / totSales) * 100 : 0;
+
+  document.getElementById("sumSales").textContent = fmt(totSales);
+  document.getElementById("sumCogs").textContent = fmt(totCogs);
+  document.getElementById("sumGross").textContent = fmt(grossProfit);
+  document.getElementById("sumExp").textContent = fmt(expenses);
+  document.getElementById("sumNet").textContent = fmt(netProfit);
+  document.getElementById("sumMargin").textContent = margin.toFixed(1) + "%";
+
+  document.getElementById("sumUnits").textContent = totUnits;
+  document.getElementById("sumVar").textContent = totVar > 0 ? "+" + totVar : totVar;
+  document.getElementById("sumLoss").textContent = fmt(missingVal);
+  document.getElementById("sumLow").textContent = lowCount + (lowCount === 1 ? " item" : " items");
+
+  document.getElementById("varBox").className = totVar < 0 ? "stat-box alert-highlight" : "stat-box";
+  document.getElementById("lossBox").className = missingVal > 0 ? "stat-box alert-highlight" : "stat-box";
+  document.getElementById("lowBox").className = lowCount > 0 ? "stat-box alert-highlight" : "stat-box";
+
+  var accounted = cash + momo + credit + expenses;
+  var diff = accounted - totSales;
+  var diffEl = document.getElementById("tillDiff");
+  if (Math.abs(diff) < 0.01) {
+    diffEl.textContent = "K 0.00 (Balanced)";
+    diffEl.className = "text-green";
+  } else if (diff < 0) {
+    diffEl.textContent = fmt(diff) + " (Cash/Till Short)";
+    diffEl.className = "text-red";
+  } else {
+    diffEl.textContent = "+" + fmt(diff) + " (Over)";
+    diffEl.className = "text-amber";
+  }
+
+  persistDB();
+}
+
+function appRollDay() {
+  var shop = getActiveShop();
+  if (!shop) return;
+  for (var i = 0; i < shop.items.length; i++) {
+    shop.items[i].open = shop.items[i].actual;
+    shop.items[i].add = 0;
+    shop.items[i].sold = 0;
+  }
+  document.getElementById("cashIn").value = 0;
+  document.getElementById("momoIn").value = 0;
+  document.getElementById("creditOut").value = 0;
+  document.getElementById("expenses").value = 0;
+
+  var curDate = document.getElementById("reportDate").value;
+  if (curDate) {
+    var d = new Date(curDate + "T00:00:00");
+    d.setDate(d.getDate() + 1);
+    var nextStr = d.toISOString().split("T")[0];
+    document.getElementById("reportDate").value = nextStr;
+    shop.reportDate = nextStr;
+  }
+  renderTable();
+  appRecalc();
+  showNotice("Day closed! Actual Count moved to Opening Stock.");
+}
+
+/* Bulk CSV / Paste */
+function parseDelimitedLine(line, delimiter) {
+  var result = [];
+  var cur = "";
+  var inQuotes = false;
+  for (var i = 0; i < line.length; i++) {
+    var ch = line[i];
+    if (ch === '"') {
+      if (inQuotes && line[i + 1] === '"') {
+        cur += '"';
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (ch === delimiter && !inQuotes) {
+      result.push(cur.trim());
+      cur = "";
+    } else {
+      cur += ch;
+    }
+  }
+  result.push(cur.trim());
+  return result;
+}
+
+function cleanNum(val, fallback) {
+  if (val === undefined || val === null || val === "") return fallback;
+  var cleaned = String(val).replace(/[^0-9.\-]/g, "");
+  var num = parseFloat(cleaned);
+  return isNaN(num) ? fallback : num;
+}
+
+function appHandleCSVFile(event) {
+  var file = event.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(evt) {
+    document.getElementById("bulkText").value = evt.target.result;
+    showNotice("CSV loaded! Tap 'Import Items Now' to add.");
+  };
+  reader.readAsText(file);
+}
+
+function appProcessBulk() {
+  var raw = document.getElementById("bulkText").value.trim();
+  if (!raw) {
+    showNotice("Please choose a CSV file or paste rows first.");
+    return;
+  }
+  var shop = getActiveShop();
+  if (!shop) return;
+
+  var lines = raw.split(/?
+/);
+  var newItems = [];
+
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i].trim();
+    if (!line) continue;
+    var delimiter = line.indexOf("	") !== -1 ? "	" : (line.indexOf(";") !== -1 ? ";" : ",");
+    var cols = parseDelimitedLine(line, delimiter);
+    if (cols.length === 0) continue;
+
+    var firstCol = cols[0].toLowerCase();
+    if (i === 0 && (firstCol.indexOf("item") !== -1 || firstCol.indexOf("product") !== -1 || firstCol.indexOf("name") !== -1)) {
+      continue;
+    }
+    var name = cols[0];
+    if (!name) continue;
+
+    var buy = cleanNum(cols[1], 0);
+    var sell = cleanNum(cols[2], 0);
+    var open = cleanNum(cols[3], 0);
+    var minAlert = (cols[4] !== undefined && cols[4] !== "") ? cleanNum(cols[4], 5) : 5;
+    var add = cleanNum(cols[5], 0);
+    var sold = cleanNum(cols[6], 0);
+    var actual = (cols[7] !== undefined && cols[7] !== "") ? cleanNum(cols[7], open) : open;
+
+    newItems.push({ name: name, buy: buy, sell: sell, minAlert: minAlert, open: open, add: add, sold: sold, actual: actual });
+  }
+
+  if (newItems.length === 0) {
+    showNotice("No valid item rows found.");
+    return;
+  }
+
+  var modeEl = document.querySelector('input[name="importMode"]:checked');
+  var mode = modeEl ? modeEl.value : "append";
+  if (mode === "replace") {
+    shop.items = newItems;
+  } else {
+    shop.items = shop.items.concat(newItems);
+  }
+
+  document.getElementById("bulkText").value = "";
+  appClosePanels();
+  renderShopSelector();
+  renderTable();
+  appRecalc();
+  showNotice("Imported " + newItems.length + " items!");
+}
+
+function appDownloadSampleCSV() {
+  var sample = "Item Name,Buying Price (K),Selling Price (K),Opening Stock,Min Alert Level
+Sample Product A,50,65,20,5
+Sample Product B,120,150,15,4
+";
+  triggerDownload(sample, "Bulk_Upload_Template.csv", "text/csv;charset=utf-8;");
+}
+
+/* JSON Full Database Backup & Restore */
+function appDownloadJSON() {
+  appSaveMeta();
+  var jsonStr = JSON.stringify(db, null, 2);
+  document.getElementById("jsonTextArea").value = jsonStr;
+  triggerDownload(jsonStr, "Lusaka_All_Shops_Backup_" + todayISO() + ".json", "application/json;charset=utf-8;");
+  showNotice("Full database JSON backup downloaded!");
+}
+
+function appShowJSONText() {
+  appSaveMeta();
+  var ta = document.getElementById("jsonTextArea");
+  ta.value = JSON.stringify(db, null, 2);
+  ta.focus();
+  ta.select();
+  try { document.execCommand("copy"); showNotice("JSON backup copied to clipboard!"); } catch (e) {}
+}
+
+function appHandleJSONFile(event) {
+  var file = event.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(evt) {
+    document.getElementById("jsonTextArea").value = evt.target.result;
+    appRestoreFromText();
+  };
+  reader.readAsText(file);
+}
+
+function appRestoreFromText() {
+  var raw = document.getElementById("jsonTextArea").value.trim();
+  if (!raw) {
+    showNotice("Please select a .json backup file or paste JSON text first.");
+    return;
+  }
+  try {
+    var parsed = JSON.parse(raw);
+    if (!parsed || !parsed.shops || Object.keys(parsed.shops).length === 0) {
+      showNotice("Invalid backup format: no shops found in JSON.");
+      return;
+    }
+    db = parsed;
+    if (!db.activeShopId || !db.shops[db.activeShopId]) {
+      db.activeShopId = Object.keys(db.shops)[0];
+    }
+    persistDB();
+    appClosePanels();
+    loadActiveShopIntoUI();
+    showNotice("Restored " + Object.keys(db.shops).length + " shop(s) from backup!");
+  } catch (e) {
+    showNotice("Error reading JSON backup. Check that the full text was pasted.");
+  }
+}
+
+/* WhatsApp & CSV Export */
+function appOpenWhatsApp() {
+  var shop = getActiveShop();
+  if (!shop) return;
+  var shopTitle = shop.shopName || "Shop";
+  var date = document.getElementById("reportDate").value;
+  var sales = document.getElementById("sumSales").textContent;
+  var cogs = document.getElementById("sumCogs").textContent;
+  var gross = document.getElementById("sumGross").textContent;
+  var exp = document.getElementById("sumExp").textContent;
+  var net = document.getElementById("sumNet").textContent;
+  var loss = document.getElementById("sumLoss").textContent;
+  var cash = fmt(parseFloat(document.getElementById("cashIn").value) || 0);
+  var momo = fmt(parseFloat(document.getElementById("momoIn").value) || 0);
+  var credit = fmt(parseFloat(document.getElementById("creditOut").value) || 0);
+  var till = document.getElementById("tillDiff").textContent;
+  var notes = document.getElementById("dailyNotes").value.trim() || "None";
+
+  var missingArr = [];
+  var lowArr = [];
+  for (var i = 0; i < shop.items.length; i++) {
+    var it = shop.items[i];
+    var expQty = it.open + it.add - it.sold;
+    if (it.actual < expQty) {
+      var diff = it.actual - expQty;
+      var val = Math.abs(diff) * it.buy;
+      missingArr.push("• " + (it.name || "Unnamed") + ": " + diff + " units (-K" + val.toFixed(2) + ")");
+    }
+    var thresh = it.minAlert !== undefined ? it.minAlert : 5;
+    if (it.actual <= thresh) {
+      lowArr.push("• " + (it.name || "Unnamed") + ": " + it.actual + " left (Min: " + thresh + ")");
+    }
+  }
+
+  var msg = "*DAILY SHOP PERFORMANCE & PROFIT REPORT*
+" +
+    "*Shop:* " + shopTitle + "
+" +
+    "*Date:* " + date + "
+
+" +
+    "*1. DAILY PROFIT SUMMARY*
+" +
+    "• Total Sales: " + sales + "
+" +
+    "• Cost of Goods Sold: " + cogs + "
+" +
+    "• Gross Profit: " + gross + "
+" +
+    "• Daily Expenses: " + exp + "
+" +
+    "• *NET TAKE-HOME PROFIT: " + net + "*
+
+" +
+    "*2. TILL & MOBILE MONEY CHECK*
+" +
+    "• Physical Cash: " + cash + "
+" +
+    "• Airtel / MTN MoMo: " + momo + "
+" +
+    "• Credit Sales (Kaloba): " + credit + "
+" +
+    "• Till Status: " + till + "
+
+" +
+    "*3. STOCK & THEFT CONTROL*
+" +
+    "• Value of Missing Stock: " + loss + "
+" +
+    "*Missing Items:*
+" + (missingArr.length ? missingArr.join("
+") : "• None") + "
+
+" +
+    "*Urgent Restock Alerts:*
+" + (lowArr.length ? lowArr.join("
+") : "• None") + "
+
+" +
+    "*4. NOTES / ACTION REQUIRED*
+" + notes;
+
+  appClosePanels();
+  document.getElementById("waOutputText").value = msg;
+  document.getElementById("waPanel").style.display = "block";
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(msg).then(function() {
+      showNotice("WhatsApp report copied to clipboard!");
+    }).catch(function() {});
+  }
+}
+
+function appSelectWa() {
+  var ta = document.getElementById("waOutputText");
+  ta.focus();
+  ta.select();
+  try {
+    document.execCommand("copy");
+    showNotice("Copied!");
+  } catch (e) {}
+}
+
+function appExportCSV() {
+  var shop = getActiveShop();
+  if (!shop) return;
+  var csv = "Item Name,Buying Price (K),Selling Price (K),Min Alert Level,Opening Stock,New Stock Added,Qty Sold,Expected Stock,Actual Count,Stock Variance,Status,Total Sales (K),Net Profit (K)
+";
+  for (var i = 0; i < shop.items.length; i++) {
+    var it = shop.items[i];
+    var exp = it.open + it.add - it.sold;
+    var v = it.actual - exp;
+    var sal = it.sold * it.sell;
+    var prf = sal - (it.sold * it.buy);
+    var thresh = it.minAlert !== undefined ? it.minAlert : 5;
+    var st = it.actual <= thresh ? "LOW STOCK" : "OK";
+    csv += '"' + (it.name || "").replace(/"/g, '""') + '",' + it.buy + "," + it.sell + "," + thresh + "," + it.open + "," + it.add + "," + it.sold + "," + exp + "," + it.actual + "," + v + "," + st + "," + sal.toFixed(2) + "," + prf.toFixed(2) + "
+";
+  }
+  var shopSlug = (shop.shopName || "Client_Shop").replace(/\s+/g, "_");
+  var dateSlug = document.getElementById("reportDate").value || "Report";
+  triggerDownload(csv, shopSlug + "_" + dateSlug + ".csv", "text/csv;charset=utf-8;");
+  showNotice("CSV exported!");
+}
+
+function triggerDownload(content, filename, mimeType) {
+  var blob = new Blob([content], { type: mimeType });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+/* Boot */
+loadDB();
+loadActiveShopIntoUI();
+var diagBar = document.getElementById("diagBar");
+var diagText = document.getElementById("diagText");
+if (diagBar && diagText) {
+  diagBar.className = "diag-bar";
+  diagText.textContent = "App Active • Storage Mode: " + storageMode;
+}
+</script>
+</body>
+</html>
